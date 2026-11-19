@@ -2,13 +2,24 @@
  * Regras e utilitários de sorteios das Loterias Caixa
  */
 
+export const DAYS_OF_WEEK = [
+  "Segunda",
+  "Terça",
+  "Quarta",
+  "Quinta",
+  "Sexta",
+  "Sábado",
+  "Domingo"
+] as const;
+
 export const SCHEDULE_DATA: Record<string, string[]> = {
   "Segunda": ["Lotofácil", "Quina", "Dupla Sena", "Lotomania", "Super Sete"],
   "Terça": ["Mega-Sena", "Lotofácil", "Quina", "Timemania", "Dia de Sorte"],
   "Quarta": ["Lotofácil", "Quina", "+Milionária", "Dupla Sena", "Lotomania", "Super Sete", "Federal"],
   "Quinta": ["Mega-Sena", "Lotofácil", "Quina", "Timemania", "Dia de Sorte"],
   "Sexta": ["Lotofácil", "Quina", "Dupla Sena", "Lotomania", "Super Sete"],
-  "Sábado": ["Mega-Sena", "Lotofácil", "Quina", "+Milionária", "Timemania", "Dia de Sorte", "Federal"]
+  "Sábado": ["Mega-Sena", "Lotofácil", "Quina", "+Milionária", "Timemania", "Dia de Sorte", "Federal"],
+  "Domingo": []
 };
 
 export const ALL_GAMES = [
@@ -36,6 +47,27 @@ export const GAME_COLORS: Record<string, { bg: string; text: string; hex: string
   "Super Sete": { bg: "bg-lime-600", text: "text-white", hex: "#9ecb3c" },
   "Federal": { bg: "bg-sky-700", text: "text-white", hex: "#1b4a78" }
 };
+
+/**
+ * Normaliza o mapa de programação de sorteios garantindo que todos os 7 dias (incluindo Domingo) existam.
+ */
+export function normalizeScheduleData(
+  raw: Record<string, unknown> | null | undefined
+): Record<string, string[]> {
+  const normalized: Record<string, string[]> = {};
+  for (const day of DAYS_OF_WEEK) {
+    const val = raw && typeof raw === "object" ? raw[day] : undefined;
+    normalized[day] = Array.isArray(val) ? [...val] : [...(SCHEDULE_DATA[day] || [])];
+  }
+  return normalized;
+}
+
+/**
+ * Formata o nome do dia para exibição nos selos de modalidade.
+ */
+export function formatDayBadgeLabel(day: string): string {
+  return day === "Sábado" || day === "Domingo" ? day : `${day}-feira`;
+}
 
 /**
  * Extrai os 4 dígitos do código da lotérica a partir de um link ou texto digitado.
@@ -66,9 +98,9 @@ export function buildCaixaBolaoUrl(codeOrUrl: string): string {
 /**
  * Retorna os dias em que um determinado jogo é sorteado.
  */
-export function getDaysForGame(game: string): string[] {
+export function getDaysForGame(game: string, schedule: Record<string, string[]> = SCHEDULE_DATA): string[] {
   const days: string[] = [];
-  for (const [day, games] of Object.entries(SCHEDULE_DATA)) {
+  for (const [day, games] of Object.entries(schedule)) {
     if (games.includes(game)) {
       days.push(day);
     }
@@ -79,8 +111,8 @@ export function getDaysForGame(game: string): string[] {
 /**
  * Retorna os jogos que ocorrem em um determinado dia.
  */
-export function getGamesForDay(day: string): string[] {
-  return SCHEDULE_DATA[day] || [];
+export function getGamesForDay(day: string, schedule: Record<string, string[]> = SCHEDULE_DATA): string[] {
+  return schedule[day] || [];
 }
 
 /**

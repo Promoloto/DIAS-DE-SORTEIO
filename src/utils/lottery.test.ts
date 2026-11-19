@@ -6,6 +6,9 @@ import {
   getDaysForGame,
   getGamesForDay,
   generateSvgQrCode,
+  normalizeScheduleData,
+  formatDayBadgeLabel,
+  DAYS_OF_WEEK,
   SCHEDULE_DATA
 } from './lottery';
 
@@ -38,7 +41,10 @@ test('buildCaixaBolaoUrl produces the official Caixa URL', () => {
   );
 });
 
-test('SCHEDULE_DATA complies exactly with the official Caixa lottery days', () => {
+test('SCHEDULE_DATA complies with official Caixa lottery days and includes Domingo', () => {
+  assert.ok(DAYS_OF_WEEK.includes('Domingo'));
+  assert.deepEqual(getGamesForDay('Domingo'), []);
+
   // Segunda: Lotofácil, Quina, Dupla Sena, Lotomania, Super Sete
   assert.deepEqual(getGamesForDay('Segunda'), [
     'Lotofácil', 'Quina', 'Dupla Sena', 'Lotomania', 'Super Sete'
@@ -68,6 +74,23 @@ test('SCHEDULE_DATA complies exactly with the official Caixa lottery days', () =
   assert.deepEqual(getGamesForDay('Sábado'), [
     'Mega-Sena', 'Lotofácil', 'Quina', '+Milionária', 'Timemania', 'Dia de Sorte', 'Federal'
   ]);
+});
+
+test('normalizeScheduleData preserves Domingo games and backfills missing Domingo', () => {
+  const legacy = { Segunda: ['Lotofácil'] };
+  const normalized = normalizeScheduleData(legacy);
+  assert.deepEqual(normalized['Domingo'], []);
+  assert.deepEqual(normalized['Segunda'], ['Lotofácil']);
+
+  const withSunday = normalizeScheduleData({ ...SCHEDULE_DATA, Domingo: ['Mega-Sena'] });
+  assert.deepEqual(getGamesForDay('Domingo', withSunday), ['Mega-Sena']);
+  assert.deepEqual(getDaysForGame('Mega-Sena', withSunday), ['Terça', 'Quinta', 'Sábado', 'Domingo']);
+});
+
+test('formatDayBadgeLabel formats weekdays with -feira and keeps Sábado/Domingo clean', () => {
+  assert.equal(formatDayBadgeLabel('Segunda'), 'Segunda-feira');
+  assert.equal(formatDayBadgeLabel('Sábado'), 'Sábado');
+  assert.equal(formatDayBadgeLabel('Domingo'), 'Domingo');
 });
 
 test('getDaysForGame correctly retrieves all draw days for each game', () => {

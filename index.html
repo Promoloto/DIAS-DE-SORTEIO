@@ -194,7 +194,7 @@
                 </div>
             </div>
 
-            <!-- ================= MODO: POR DIA (SEGUNDA A SÁBADO SEM BARRA DE ROLAGEM LATERAL) ================= -->
+            <!-- ================= MODO: POR DIA (SEGUNDA A DOMINGO SEM BARRA DE ROLAGEM LATERAL) ================= -->
             <div id="view-mode-days" class="view-panel">
                 <div class="bg-caixa-blue text-white rounded-3xl xl:rounded-2xl p-4 sm:p-6 xl:p-3 2xl:p-4 shadow-2xl border-4 border-blue-900 w-full">
                     <div class="text-center mb-5 xl:mb-2.5">
@@ -210,12 +210,13 @@
                             <button type="button" onclick="scrollToDay('quinta')" class="px-3.5 py-2 bg-blue-900/90 hover:bg-caixa-orange active:bg-orange-600 text-white text-sm font-black rounded-xl border border-blue-600 transition shadow">QUI</button>
                             <button type="button" onclick="scrollToDay('sexta')" class="px-3.5 py-2 bg-blue-900/90 hover:bg-caixa-orange active:bg-orange-600 text-white text-sm font-black rounded-xl border border-blue-600 transition shadow">SEX</button>
                             <button type="button" onclick="scrollToDay('sabado')" class="px-3.5 py-2 bg-blue-900/90 hover:bg-caixa-orange active:bg-orange-600 text-white text-sm font-black rounded-xl border border-blue-600 transition shadow">SÁB</button>
+                            <button type="button" onclick="scrollToDay('domingo')" class="px-3.5 py-2 bg-blue-900/90 hover:bg-caixa-orange active:bg-orange-600 text-white text-sm font-black rounded-xl border border-blue-600 transition shadow">DOM</button>
                         </div>
                     </div>
 
-                    <!-- Grade 100% responsiva (1 coluna no mobile, sem rolagem horizontal) -->
+                    <!-- Grade 100% responsiva (1 coluna no mobile, 7 colunas no desktop sem rolagem horizontal) -->
                     <div class="w-full">
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 sm:gap-5 xl:gap-2.5 2xl:gap-3 w-full">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-4 sm:gap-5 xl:gap-2 2xl:gap-2.5 w-full">
                             
                             <!-- SEGUNDA -->
                             <div class="day-card bg-blue-900/70 p-3 sm:p-4 xl:p-2 2xl:p-2.5 rounded-2xl xl:rounded-xl border-2 border-blue-700/80 flex flex-col gap-3 xl:gap-2 shadow-md w-full" id="day-card-segunda">
@@ -223,7 +224,7 @@
                                     <span class="tracking-wider text-[#003366] font-black">SEGUNDA</span>
                                     <span class="text-xs font-bold text-white bg-[#003366] px-2.5 py-0.5 xl:px-1.5 xl:py-0 rounded-full mt-1 xl:mt-0.5 hidden is-today-badge shadow-sm">Sorteio Hoje!</span>
                                 </div>
-                                <div class="flex flex-col gap-2.5 xl:gap-2 w-full" id="grid-col-segunda"></div>
+                                <div class="flex flex-col gap-2.5 xl:gap-2 w-full flex-1" id="grid-col-segunda"></div>
                             </div>
 
                             <!-- TERÇA -->
@@ -232,7 +233,7 @@
                                     <span class="tracking-wider text-[#003366] font-black">TERÇA</span>
                                     <span class="text-xs font-bold text-white bg-[#003366] px-2.5 py-0.5 xl:px-1.5 xl:py-0 rounded-full mt-1 xl:mt-0.5 hidden is-today-badge shadow-sm">Sorteio Hoje!</span>
                                 </div>
-                                <div class="flex flex-col gap-2.5 xl:gap-2 w-full" id="grid-col-terca"></div>
+                                <div class="flex flex-col gap-2.5 xl:gap-2 w-full flex-1" id="grid-col-terca"></div>
                             </div>
 
                             <!-- QUARTA -->
@@ -241,7 +242,7 @@
                                     <span class="tracking-wider text-[#003366] font-black">QUARTA</span>
                                     <span class="text-xs font-bold text-white bg-[#003366] px-2.5 py-0.5 xl:px-1.5 xl:py-0 rounded-full mt-1 xl:mt-0.5 hidden is-today-badge shadow-sm">Sorteio Hoje!</span>
                                 </div>
-                                <div class="flex flex-col gap-2.5 xl:gap-2 w-full" id="grid-col-quarta"></div>
+                                <div class="flex flex-col gap-2.5 xl:gap-2 w-full flex-1" id="grid-col-quarta"></div>
                             </div>
 
                             <!-- QUINTA -->
@@ -250,7 +251,7 @@
                                     <span class="tracking-wider text-[#003366] font-black">QUINTA</span>
                                     <span class="text-xs font-bold text-white bg-[#003366] px-2.5 py-0.5 xl:px-1.5 xl:py-0 rounded-full mt-1 xl:mt-0.5 hidden is-today-badge shadow-sm">Sorteio Hoje!</span>
                                 </div>
-                                <div class="flex flex-col gap-2.5 xl:gap-2 w-full" id="grid-col-quinta"></div>
+                                <div class="flex flex-col gap-2.5 xl:gap-2 w-full flex-1" id="grid-col-quinta"></div>
                             </div>
 
                             <!-- SEXTA -->
@@ -259,7 +260,7 @@
                                     <span class="tracking-wider text-[#003366] font-black">SEXTA</span>
                                     <span class="text-xs font-bold text-white bg-[#003366] px-2.5 py-0.5 xl:px-1.5 xl:py-0 rounded-full mt-1 xl:mt-0.5 hidden is-today-badge shadow-sm">Sorteio Hoje!</span>
                                 </div>
-                                <div class="flex flex-col gap-2.5 xl:gap-2 w-full" id="grid-col-sexta"></div>
+                                <div class="flex flex-col gap-2.5 xl:gap-2 w-full flex-1" id="grid-col-sexta"></div>
                             </div>
 
                             <!-- SÁBADO -->
@@ -268,7 +269,16 @@
                                     <span class="tracking-wider text-[#003366] font-black">SÁBADO</span>
                                     <span class="text-xs font-bold text-white bg-[#003366] px-2.5 py-0.5 xl:px-1.5 xl:py-0 rounded-full mt-1 xl:mt-0.5 hidden is-today-badge shadow-sm">Sorteio Hoje!</span>
                                 </div>
-                                <div class="flex flex-col gap-2.5 xl:gap-2 w-full" id="grid-col-sabado"></div>
+                                <div class="flex flex-col gap-2.5 xl:gap-2 w-full flex-1" id="grid-col-sabado"></div>
+                            </div>
+
+                            <!-- DOMINGO -->
+                            <div class="day-card bg-blue-900/70 p-3 sm:p-4 xl:p-2 2xl:p-2.5 rounded-2xl xl:rounded-xl border-2 border-blue-700/80 flex flex-col gap-3 xl:gap-2 shadow-md w-full" id="day-card-domingo">
+                                <div class="day-header bg-white text-[#003366] text-center font-black py-3 xl:py-2 2xl:py-2.5 rounded-xl xl:rounded-lg text-xl xl:text-base 2xl:text-lg shadow-md border-2 border-slate-100 flex flex-col items-center">
+                                    <span class="tracking-wider text-[#003366] font-black">DOMINGO</span>
+                                    <span class="text-xs font-bold text-white bg-[#003366] px-2.5 py-0.5 xl:px-1.5 xl:py-0 rounded-full mt-1 xl:mt-0.5 hidden is-today-badge shadow-sm">Sorteio Hoje!</span>
+                                </div>
+                                <div class="flex flex-col gap-2.5 xl:gap-2 w-full flex-1" id="grid-col-domingo"></div>
                             </div>
 
                         </div>
@@ -789,7 +799,7 @@
                 <div class="mt-8 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <p class="text-xs sm:text-sm text-slate-500 font-medium text-center sm:text-left">
                         <i class="fa-solid fa-circle-info text-caixa-blue mr-1"></i>
-                        Clique nos botões dos dias (<strong>SEG, TER, QUA, QUI, SEX, SÁB</strong>) para ligar ou desligar o sorteio de qualquer jogo.
+                        Clique nos botões dos dias (<strong>SEG, TER, QUA, QUI, SEX, SÁB, DOM</strong>) para ligar ou desligar o sorteio de qualquer jogo.
                     </p>
                     <button type="button" onclick="saveScheduleChanges(true)"
                         class="btn-large w-full sm:w-auto bg-caixa-blue hover:bg-blue-900 text-white font-black text-lg py-3.5 px-8 rounded-2xl shadow-xl transition transform hover:scale-[1.01] flex items-center justify-center gap-2.5 focus:ring-4 focus:ring-blue-300 cursor-pointer">
@@ -1012,7 +1022,7 @@
                 }
                 if (config.scheduleData && typeof config.scheduleData === 'object') {
                     const cleanSchedule = {};
-                    ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"].forEach(d => {
+                    ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"].forEach(d => {
                         cleanSchedule[d] = Array.isArray(config.scheduleData[d]) ? config.scheduleData[d] : [];
                     });
                     payload.scheduleData = cleanSchedule;
@@ -1128,10 +1138,11 @@
             "Quarta": ["Lotofácil", "Quina", "+Milionária", "Dupla Sena", "Lotomania", "Super Sete", "Federal"],
             "Quinta": ["Mega-Sena", "Lotofácil", "Quina", "Timemania", "Dia de Sorte"],
             "Sexta": ["Lotofácil", "Quina", "Dupla Sena", "Lotomania", "Super Sete"],
-            "Sábado": ["Mega-Sena", "Lotofácil", "Quina", "+Milionária", "Timemania", "Dia de Sorte", "Federal"]
+            "Sábado": ["Mega-Sena", "Lotofácil", "Quina", "+Milionária", "Timemania", "Dia de Sorte", "Federal"],
+            "Domingo": []
         };
 
-        const DAYS_OF_WEEK = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+        const DAYS_OF_WEEK = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
 
         function loadSavedSchedule() {
             try {
@@ -1473,7 +1484,11 @@
                 window.currentAddress = currentAddress;
 
                 if (c.scheduleData && typeof c.scheduleData === 'object' && Object.keys(c.scheduleData).length > 0) {
-                    SCHEDULE_DATA = c.scheduleData;
+                    const clean = {};
+                    DAYS_OF_WEEK.forEach(d => {
+                        clean[d] = Array.isArray(c.scheduleData[d]) ? c.scheduleData[d] : [];
+                    });
+                    SCHEDULE_DATA = clean;
                     rebuildGameDaysMap();
                 }
 
@@ -2074,7 +2089,7 @@
             }
             if (cfg.scheduleData && typeof cfg.scheduleData === 'object') {
                 const clean = {};
-                ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"].forEach(d => {
+                DAYS_OF_WEEK.forEach(d => {
                     clean[d] = Array.isArray(cfg.scheduleData[d]) ? cfg.scheduleData[d] : (DEFAULT_SCHEDULE_DATA[d] || []);
                 });
                 SCHEDULE_DATA = clean;
@@ -2472,7 +2487,8 @@
                 { name: "Quarta", colId: "grid-col-quarta" },
                 { name: "Quinta", colId: "grid-col-quinta" },
                 { name: "Sexta", colId: "grid-col-sexta" },
-                { name: "Sábado", colId: "grid-col-sabado" }
+                { name: "Sábado", colId: "grid-col-sabado" },
+                { name: "Domingo", colId: "grid-col-domingo" }
             ];
 
             daysMap.forEach(d => {
@@ -2480,7 +2496,19 @@
                 if (!container) return;
                 container.innerHTML = "";
 
-                SCHEDULE_DATA[d.name].forEach(game => {
+                const games = Array.isArray(SCHEDULE_DATA[d.name]) ? SCHEDULE_DATA[d.name] : [];
+
+                if (games.length === 0) {
+                    container.innerHTML = `
+                        <div class="flex-1 flex flex-col items-center justify-center text-center py-6 xl:py-4 px-2 rounded-xl border border-dashed border-blue-500/50 bg-blue-950/30 text-blue-200/80 text-xs sm:text-sm xl:text-xs font-bold min-h-[96px]">
+                            <i class="fa-regular fa-calendar-xmark text-lg mb-1.5 opacity-75" aria-hidden="true"></i>
+                            <span>Sem sorteios cadastrados</span>
+                        </div>
+                    `;
+                    return;
+                }
+
+                games.forEach(game => {
                     const cfg = GAME_CONFIG[game] || {
                         bgHex: "#003366",
                         borderHex: "#002244",
@@ -2500,13 +2528,13 @@
                         ? `<img src="${logoSrc}" alt="Logo ${game}" class="w-full h-full object-contain drop-shadow" />`
                         : getGameHeartCloverSvg(game, "w-full h-full drop-shadow-sm");
 
-                    // Botão no modo POR DIA: no mobile grande, no desktop calibrado para preencher a tela sem rolar com fonte aumentada para melhor leitura
-                    item.className = `touch-card w-full relative ${cfg.textClass} font-black text-2xl sm:text-3xl md:text-3xl xl:text-[15px] 2xl:text-[17.5px] py-4 sm:py-5 md:py-5.5 xl:py-2 2xl:py-2.5 px-3 xl:px-2 rounded-2xl xl:rounded-xl shadow-md transition transform hover:scale-[1.02] active:scale-95 border-2 flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-amber-300 cursor-pointer overflow-hidden text-center`;
+                    // Botão no modo POR DIA: no mobile grande, no desktop calibrado para 7 colunas sem rolar e sem cortar nomes
+                    item.className = `touch-card w-full relative ${cfg.textClass} font-black text-2xl sm:text-3xl md:text-3xl xl:text-[13px] 2xl:text-[15.5px] py-4 sm:py-5 md:py-5.5 xl:py-2 2xl:py-2.5 px-3 xl:px-1.5 rounded-2xl xl:rounded-xl shadow-md transition transform hover:scale-[1.02] active:scale-95 border-2 flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-amber-300 cursor-pointer overflow-hidden text-center`;
                     item.innerHTML = `
-                        <div class="absolute left-3.5 sm:left-4.5 md:left-5 xl:left-2 2xl:left-2.5 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-13 sm:h-13 md:w-14 md:h-14 xl:w-6.5 xl:h-6.5 2xl:w-7.5 2xl:h-7.5 flex items-center justify-center shrink-0 pointer-events-none">
+                        <div class="absolute left-3.5 sm:left-4.5 md:left-5 xl:left-1.5 2xl:left-2 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-13 sm:h-13 md:w-14 md:h-14 xl:w-6 xl:h-6 2xl:w-7 2xl:h-7 flex items-center justify-center shrink-0 pointer-events-none">
                             ${logoHtml}
                         </div>
-                        <span class="tracking-wider uppercase whitespace-nowrap text-center font-black pl-12 sm:pl-16 xl:pl-7.5 2xl:pl-8.5 pr-2 xl:pr-1" style="${cfg.textStyle}">${game}</span>
+                        <span class="tracking-wider uppercase whitespace-nowrap text-center font-black pl-12 sm:pl-16 xl:pl-7 2xl:pl-8 pr-2 xl:pr-1" style="${cfg.textStyle}">${game}</span>
                     `;
 
                     item.onclick = () => {
@@ -2590,14 +2618,21 @@
             const badgesContainer = document.getElementById('game-detail-days-badges');
             badgesContainer.innerHTML = "";
 
-            days.forEach(day => {
+            if (days.length === 0) {
                 const span = document.createElement('span');
-                span.className = "text-white text-base sm:text-lg font-black px-4 py-2.5 rounded-xl shadow text-center inline-block";
-                span.style.backgroundColor = cfg.bgHex;
-                span.style.border = `2px solid ${cfg.borderHex}`;
-                span.innerText = day + "-feira";
+                span.className = "text-slate-500 text-sm sm:text-base font-bold px-4 py-2 rounded-xl bg-white border border-slate-200 inline-block";
+                span.innerText = "Nenhum dia de sorteio ativo";
                 badgesContainer.appendChild(span);
-            });
+            } else {
+                days.forEach(day => {
+                    const span = document.createElement('span');
+                    span.className = "text-white text-base sm:text-lg font-black px-4 py-2.5 rounded-xl shadow text-center inline-block";
+                    span.style.backgroundColor = cfg.bgHex;
+                    span.style.border = `2px solid ${cfg.borderHex}`;
+                    span.innerText = (day === "Domingo" || day === "Sábado") ? day : `${day}-feira`;
+                    badgesContainer.appendChild(span);
+                });
+            }
 
             const link = document.getElementById('game-detail-bolao-link');
             if (link) {
@@ -2621,7 +2656,8 @@
                 "Quarta": "QUA",
                 "Quinta": "QUI",
                 "Sexta": "SEX",
-                "Sábado": "SÁB"
+                "Sábado": "SÁB",
+                "Domingo": "DOM"
             };
 
             let html = "";
@@ -2707,7 +2743,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="grid grid-cols-6 gap-1.5 sm:gap-2 flex-1 max-w-xl">
+                        <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5 sm:gap-2 flex-1 max-w-2xl">
                             ${dayButtonsHtml}
                         </div>
                     </div>
@@ -3519,7 +3555,8 @@
                 "Quarta": "day-card-quarta",
                 "Quinta": "day-card-quinta",
                 "Sexta": "day-card-sexta",
-                "Sábado": "day-card-sabado"
+                "Sábado": "day-card-sabado",
+                "Domingo": "day-card-domingo"
             };
 
             const cardId = idMap[todayName];
@@ -3540,16 +3577,18 @@
                 return;
             }
 
-            const daysOfWeek = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+            const scheduleKeys = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+            const displayNames = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
             const todayIndex = new Date().getDay();
-            const todayName = daysOfWeek[todayIndex];
+            const todayKey = scheduleKeys[todayIndex];
+            const todayDisplayName = displayNames[todayIndex];
+            const games = SCHEDULE_DATA[todayKey] || [];
 
             let text = "";
-            if (todayName === "Domingo") {
-                text = "Hoje é domingo. Não há sorteios regulares das Loterias Caixa hoje. Os sorteios recomeçam na segunda-feira com Lotofácil, Quina, Dupla Sena, Lotomania, Super Sete e Loteca.";
+            if (games.length === 0) {
+                text = `Atenção apostador da ${currentName}. Hoje é ${todayDisplayName}. Não há sorteios cadastrados para hoje.`;
             } else {
-                const games = SCHEDULE_DATA[todayName] || [];
-                text = `Atenção apostador da ${currentName}. Hoje é ${todayName}. Os jogos sorteados hoje são: ${games.join(', ')}. Os sorteios acontecem às 20 horas. Boa sorte!`;
+                text = `Atenção apostador da ${currentName}. Hoje é ${todayDisplayName}. Os jogos sorteados hoje são: ${games.join(', ')}. Os sorteios acontecem às 20 horas. Boa sorte!`;
             }
 
             window.speechSynthesis.cancel();
