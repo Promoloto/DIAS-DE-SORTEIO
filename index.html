@@ -934,7 +934,7 @@
     <!-- INTEGRAÇÃO COM FIREBASE FIRESTORE (SINCRONIZAÇÃO GLOBAL E MODO ANÔNIMO) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
-        import { getFirestore, doc, setDoc, onSnapshot, getDocFromServer } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot, getDocFromServer } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
 
         const firebaseConfig = {
             projectId: "gen-lang-client-0075801846",
@@ -1042,6 +1042,13 @@
             if (!client || !client.code) return false;
             try {
                 const code = String(client.code).replace(/\D/g, '').slice(-6).padStart(6, '0');
+                const cleanSchedule = {};
+                if (client.scheduleData && typeof client.scheduleData === 'object') {
+                    ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"].forEach(d => {
+                        cleanSchedule[d] = Array.isArray(client.scheduleData[d]) ? client.scheduleData[d] : [];
+                    });
+                }
+                const logoStr = String(client.logo || "");
                 const payload = {
                     code: code,
                     name: String(client.name || ""),
@@ -1050,8 +1057,8 @@
                     whatsapp: String(client.whatsapp || ""),
                     instagram: String(client.instagram || ""),
                     facebook: String(client.facebook || ""),
-                    logo: String(client.logo || ""),
-                    scheduleData: client.scheduleData || {},
+                    logo: logoStr.length > 850000 ? "" : logoStr,
+                    scheduleData: cleanSchedule,
                     updatedAt: new Date().toISOString()
                 };
                 await setDoc(doc(db, "lotteries", code), payload, { merge: true });
@@ -1059,6 +1066,24 @@
                 return true;
             } catch (err) {
                 console.error("[Firebase] Erro ao salvar lotérica:", err);
+                return false;
+            }
+        };
+
+        // Excluir lotérica da coleção 'lotteries' na nuvem
+        window.deleteLotteryClientFromCloud = async function(code) {
+            if (!code) return false;
+            try {
+                const cleanCode = String(code).replace(/\D/g, '').slice(-6).padStart(6, '0');
+                await deleteDoc(doc(db, "lotteries", cleanCode));
+                const legacyCode = cleanCode.slice(-4);
+                if (legacyCode !== cleanCode) {
+                    try { await deleteDoc(doc(db, "lotteries", legacyCode)); } catch (e) {}
+                }
+                console.log("[Firebase] Lotérica removida da coleção lotteries:", cleanCode);
+                return true;
+            } catch (err) {
+                console.warn("[Firebase] Erro ao excluir lotérica na nuvem:", err);
                 return false;
             }
         };
@@ -1094,6 +1119,27 @@
             window.PENDING_CLOUD_LOTTERY_FETCH = null;
             window.loadLotteryClient(pendingCode, false);
         }
+
+        // Ouvinte em tempo real para todas as lotéricas cadastradas na coleção 'lotteries'
+        onSnapshot(collection(db, "lotteries"), (querySnap) => {
+            const cloudLotteries = {};
+            querySnap.forEach((docSnap) => {
+                const rawData = docSnap.data();
+                if (!rawData || typeof rawData !== 'object') return;
+                const normCode = String(rawData.code || docSnap.id).replace(/\D/g, '').slice(-6).padStart(6, '0');
+                const existing = cloudLotteries[normCode];
+                const isExact6DigitDoc = docSnap.id === normCode;
+                if (!existing || isExact6DigitDoc || ((rawData.updatedAt || '') > (existing.updatedAt || ''))) {
+                    cloudLotteries[normCode] = { ...rawData, code: normCode };
+                }
+            });
+            console.log("[Firebase] Lotéricas sincronizadas da nuvem:", Object.keys(cloudLotteries).length);
+            if (window.onCloudLotteriesReceived) {
+                window.onCloudLotteriesReceived(cloudLotteries);
+            }
+        }, (error) => {
+            console.warn("[Firebase] Aviso na sincronização da coleção lotteries:", error);
+        });
 
         // Ouvinte em tempo real: sincroniza logos em qualquer dispositivo ou aba anônima
         onSnapshot(doc(db, "settings", "game_logos"), (snap) => {
@@ -1401,7 +1447,18 @@
         window.currentAddress = currentAddress;
         window.logoExplicitlyReset = false;
 
-        // Base única e confiável de lotéricas salvas (localStorage) por código da Caixa (sem sobrescrita)
+        function isAutoSeedDummyClient(c) {
+            if (!c || typeof c !== 'object') return false;
+            return String(c.code || '').replace(/\D/g, '').slice(-6).padStart(6, '0') === '000806'
+                && (c.name || '').trim() === 'Lotérica Pé Quente'
+                && !(c.address || '').trim()
+                && !(c.whatsapp || '').trim()
+                && !(c.instagram || '').trim()
+                && !(c.facebook || '').trim()
+                && !(c.logo || '').trim();
+        }
+
+        // Base única e confiável de lotéricas salvas (localStorage + nuvem Firestore) por código da Caixa
         function loadLotteriesRegistry() {
             let registry = {};
             let migrated = false;
@@ -1412,6 +1469,10 @@
                     if (parsed && typeof parsed === 'object') {
                         Object.entries(parsed).forEach(([k, val]) => {
                             if (!val || typeof val !== 'object') return;
+                            if (isAutoSeedDummyClient(val)) {
+                                migrated = true;
+                                return;
+                            }
                             const normCode = String(val.code || k).replace(/\D/g, '').slice(-6).padStart(6, '0');
                             if (k !== normCode || val.code !== normCode) migrated = true;
                             const existing = registry[normCode];
@@ -1425,23 +1486,6 @@
                 console.warn("[Registry] Erro ao ler registro local:", e);
             }
 
-            // Se ainda não existir a lotérica atual registrada, semeia o registro para garantir preservação
-            const initialCode = String(currentCode).replace(/\D/g, '').slice(-6).padStart(6, '0');
-            if (!registry[initialCode]) {
-                registry[initialCode] = {
-                    code: initialCode,
-                    name: currentName,
-                    uf: currentUF,
-                    address: currentAddress,
-                    whatsapp: currentWhatsApp,
-                    instagram: currentInstagram,
-                    facebook: currentFacebook,
-                    logo: customLogoData,
-                    scheduleData: SCHEDULE_DATA,
-                    updatedAt: new Date().toISOString()
-                };
-                migrated = true;
-            }
             if (migrated) {
                 try {
                     localStorage.setItem('promoloto_lotteries_registry', JSON.stringify(registry));
@@ -1455,7 +1499,7 @@
 
         // Salvar ou atualizar uma lotérica individual no registro (localStorage e Nuvem)
         function saveLotteryClient(clientData, persistToCloud = true) {
-            if (!clientData || !clientData.code) return;
+            if (!clientData || !clientData.code) return Promise.resolve(false);
             const code = String(clientData.code).replace(/\D/g, '').slice(-6).padStart(6, '0');
             const record = {
                 code: code,
@@ -1479,18 +1523,20 @@
                 console.warn("[Registry] Aviso de espaço ao salvar no localStorage:", e);
             }
 
-            if (persistToCloud && window.saveLotteryClientToCloud) {
-                window.saveLotteryClientToCloud(record);
-            }
-
             renderClientsList();
+
+            if (persistToCloud && window.saveLotteryClientToCloud) {
+                return window.saveLotteryClientToCloud(record);
+            }
+            return Promise.resolve(true);
         }
 
         // Carregar e alternar os dados para uma lotérica específica da base salva
-        function loadLotteryClient(code, showToastNotice = false) {
+        function loadLotteryClient(code, showToastNotice = false, options = {}) {
             if (!code) return;
             const cleanCode = String(code).replace(/\D/g, '').slice(-6).padStart(6, '0');
             let client = LOTTERIES_REGISTRY[cleanCode] || LOTTERIES_REGISTRY[cleanCode.slice(-4)];
+            if (isAutoSeedDummyClient(client)) client = null;
 
             const applyClient = (c) => {
                 currentCode = String(c.code || cleanCode).replace(/\D/g, '').slice(-6).padStart(6, '0');
@@ -1521,22 +1567,24 @@
                     rebuildGameDaysMap();
                 }
 
-                // Salvar como ativo no localStorage
-                try {
-                    localStorage.setItem('caixa_bolao_code', currentCode);
-                    localStorage.setItem('caixa_bolao_name', currentName);
-                    localStorage.setItem('caixa_lottery_uf', currentUF);
-                    localStorage.setItem('caixa_contact_address', currentAddress);
-                    localStorage.setItem('caixa_contact_whatsapp', currentWhatsApp);
-                    localStorage.setItem('caixa_contact_instagram', currentInstagram);
-                    localStorage.setItem('caixa_contact_facebook', currentFacebook);
-                    localStorage.setItem('caixa_bolao_link', currentLink);
-                    if (customLogoData) {
-                        localStorage.setItem('caixa_custom_logo', customLogoData);
-                    } else {
-                        localStorage.removeItem('caixa_custom_logo');
-                    }
-                } catch (e) {}
+                // Salvar como ativo no localStorage apenas quando não for apenas visualização por QR Code
+                if (!options.skipLocalActiveSave) {
+                    try {
+                        localStorage.setItem('caixa_bolao_code', currentCode);
+                        localStorage.setItem('caixa_bolao_name', currentName);
+                        localStorage.setItem('caixa_lottery_uf', currentUF);
+                        localStorage.setItem('caixa_contact_address', currentAddress);
+                        localStorage.setItem('caixa_contact_whatsapp', currentWhatsApp);
+                        localStorage.setItem('caixa_contact_instagram', currentInstagram);
+                        localStorage.setItem('caixa_contact_facebook', currentFacebook);
+                        localStorage.setItem('caixa_bolao_link', currentLink);
+                        if (customLogoData) {
+                            localStorage.setItem('caixa_custom_logo', customLogoData);
+                        } else {
+                            localStorage.removeItem('caixa_custom_logo');
+                        }
+                    } catch (e) {}
+                }
 
                 // Atualizar inputs no formulário administrativo
                 const codeInput = document.getElementById('input-lottery-code');
@@ -1575,6 +1623,17 @@
 
             if (client) {
                 applyClient(client);
+                if (options.refreshFromCloud && window.fetchLotteryClientFromCloud) {
+                    window.fetchLotteryClientFromCloud(cleanCode).then(cloudClient => {
+                        if (cloudClient) {
+                            LOTTERIES_REGISTRY[cleanCode] = cloudClient;
+                            try {
+                                localStorage.setItem('promoloto_lotteries_registry', JSON.stringify(LOTTERIES_REGISTRY));
+                            } catch (e) {}
+                            applyClient(cloudClient);
+                        }
+                    });
+                }
             } else if (window.fetchLotteryClientFromCloud) {
                 // Tenta buscar no Firestore caso seja primeiro acesso ou outro dispositivo
                 window.fetchLotteryClientFromCloud(cleanCode).then(cloudClient => {
@@ -1585,6 +1644,12 @@
                         } catch (e) {}
                         applyClient(cloudClient);
                     } else {
+                        if (window.ACTIVE_URL_LOTTERY_CODE === cleanCode) {
+                            const headerNameEl = document.getElementById('header-lottery-name');
+                            if (headerNameEl) headerNameEl.innerText = `Lotérica #${cleanCode} não encontrada`;
+                            const ufBadge = document.getElementById('header-lottery-uf-badge');
+                            if (ufBadge) ufBadge.classList.add('hidden');
+                        }
                         showToast(`Lotérica com código ${cleanCode} não encontrada.`, "bg-amber-600 text-white");
                     }
                 });
@@ -1594,6 +1659,37 @@
             }
         }
         window.loadLotteryClient = loadLotteryClient;
+
+        // Callback invocado quando toda a lista de lotéricas chega do Firestore
+        window.onCloudLotteriesReceived = function(cloudLotteries) {
+            if (!cloudLotteries || typeof cloudLotteries !== 'object') return;
+            const merged = {};
+            // Manter cadastros locais recentes que ainda não subiram, descartando dummy seed
+            Object.entries(LOTTERIES_REGISTRY || {}).forEach(([k, val]) => {
+                if (!val || isAutoSeedDummyClient(val)) return;
+                const normCode = String(val.code || k).replace(/\D/g, '').slice(-6).padStart(6, '0');
+                merged[normCode] = { ...val, code: normCode };
+            });
+            // Sobrescrever/inserir todos os clientes oficiais da nuvem
+            Object.entries(cloudLotteries).forEach(([k, val]) => {
+                if (!val) return;
+                const normCode = String(val.code || k).replace(/\D/g, '').slice(-6).padStart(6, '0');
+                merged[normCode] = { ...val, code: normCode };
+            });
+
+            LOTTERIES_REGISTRY = merged;
+            window.LOTTERIES_REGISTRY = LOTTERIES_REGISTRY;
+            try {
+                localStorage.setItem('promoloto_lotteries_registry', JSON.stringify(LOTTERIES_REGISTRY));
+            } catch (e) {}
+
+            renderClientsList();
+
+            // Se a página foi aberta via ?codigo=XXXXXX e esse cliente acabou de chegar da nuvem, aplica na tela
+            if (window.ACTIVE_URL_LOTTERY_CODE && LOTTERIES_REGISTRY[window.ACTIVE_URL_LOTTERY_CODE]) {
+                loadLotteryClient(window.ACTIVE_URL_LOTTERY_CODE, false, { skipLocalActiveSave: true });
+            }
+        };
 
         // Renderizar o nome da lotérica e o badge da UF no cabeçalho
         function renderHeader() {
@@ -1992,22 +2088,28 @@
         }
 
         function deleteLotteryClient(code) {
-            const client = LOTTERIES_REGISTRY[code];
-            const name = client ? client.name : code;
-            if (confirm(`Tem certeza que deseja excluir o cadastro da "${name}" (#${code})?`)) {
+            const cleanCode = String(code).replace(/\D/g, '').slice(-6).padStart(6, '0');
+            const client = LOTTERIES_REGISTRY[cleanCode] || LOTTERIES_REGISTRY[code];
+            const name = client ? client.name : cleanCode;
+            if (confirm(`Tem certeza que deseja excluir o cadastro da "${name}" (#${cleanCode})?`)) {
+                delete LOTTERIES_REGISTRY[cleanCode];
                 delete LOTTERIES_REGISTRY[code];
                 try {
                     localStorage.setItem('promoloto_lotteries_registry', JSON.stringify(LOTTERIES_REGISTRY));
                 } catch (e) {}
 
+                if (window.deleteLotteryClientFromCloud) {
+                    window.deleteLotteryClientFromCloud(cleanCode);
+                }
+
                 // Se excluiu a lotérica atualmente ativa, carrega outra restante se houver
                 const remainingCodes = Object.keys(LOTTERIES_REGISTRY);
-                if (code === currentCode && remainingCodes.length > 0) {
+                if (cleanCode === currentCode && remainingCodes.length > 0) {
                     loadLotteryClient(remainingCodes[0], false);
                 } else {
                     renderClientsList();
                 }
-                showToast(`Lotérica #${code} excluída.`);
+                showToast(`Lotérica #${cleanCode} excluída.`);
             }
         }
 
@@ -2205,14 +2307,15 @@
         // --- 3. INICIALIZAÇÃO ---
         window.addEventListener('DOMContentLoaded', () => {
             // Verificar parâmetro de lotérica na URL (?codigo=XXXXXX ou ?code=XXXXXX)
+            let urlRequestedCode = "";
             try {
                 const urlParams = new URLSearchParams(window.location.search);
                 const urlCode = urlParams.get('codigo') || urlParams.get('code');
                 if (urlCode) {
                     const clean = urlCode.replace(/\D/g, '').slice(-6).padStart(6, '0');
                     if (clean) {
+                        urlRequestedCode = clean;
                         window.ACTIVE_URL_LOTTERY_CODE = clean;
-                        loadLotteryClient(clean, false);
                     }
                 }
             } catch (e) {}
@@ -2233,7 +2336,7 @@
             const addrInputEl = document.getElementById('input-lottery-address');
             if (addrInputEl) addrInputEl.value = currentAddress;
 
-            // Renderizar componentes
+            // Renderizar componentes iniciais
             renderHeader();
             updateAllLogos();
             renderHeaderContacts();
@@ -2242,7 +2345,26 @@
             renderGamesFilterButtons();
             highlightCurrentDayOfWeek();
             renderClientsList();
-            applyAdminChanges(false, false); // Não salvar na nuvem ao carregar a página inicial
+
+            if (urlRequestedCode) {
+                const cachedClient = LOTTERIES_REGISTRY[urlRequestedCode];
+                if (cachedClient && !isAutoSeedDummyClient(cachedClient)) {
+                    loadLotteryClient(urlRequestedCode, false, { skipLocalActiveSave: true, refreshFromCloud: true });
+                } else {
+                    // Evita exibir dados antigos/errados enquanto busca o cliente específico da URL na nuvem
+                    const headerNameEl = document.getElementById('header-lottery-name');
+                    if (headerNameEl) headerNameEl.innerText = `Carregando lotérica #${urlRequestedCode}...`;
+                    const contactsEl = document.getElementById('header-contacts-container');
+                    if (contactsEl) contactsEl.classList.add('hidden');
+                    const headerAddrEl = document.getElementById('header-address-link');
+                    if (headerAddrEl) headerAddrEl.classList.add('hidden');
+                    const consultAddrEl = document.getElementById('consultation-address-container');
+                    if (consultAddrEl) consultAddrEl.classList.add('hidden');
+                    loadLotteryClient(urlRequestedCode, false, { skipLocalActiveSave: true });
+                }
+            } else {
+                applyAdminChanges(false, false); // Não salvar na nuvem ao carregar a página inicial
+            }
 
             // Escutar digitação ao vivo no código de 6 dígitos da lotérica
             if (codeInputEl) {
@@ -3188,7 +3310,7 @@
             } catch (e) {}
 
             // Persistir na base única de clientes (organizadas por UF sem perda de dados)
-            saveLotteryClient({
+            const saveClientPromise = saveLotteryClient({
                 code: currentCode,
                 name: currentName,
                 uf: currentUF,
@@ -3221,6 +3343,7 @@
             updateAllLogos();
 
             // Salvar configurações gerais na nuvem Firestore somente quando persistToCloud for true
+            let saveConfigPromise = Promise.resolve(true);
             if (persistToCloud && window.saveConfigToCloud) {
                 const payload = {
                     lotteryCode: currentCode,
@@ -3237,11 +3360,17 @@
                 } else if (window.logoExplicitlyReset) {
                     payload.customLogoData = "";
                 }
-                window.saveConfigToCloud(payload);
+                saveConfigPromise = window.saveConfigToCloud(payload);
             }
 
             if (showToastNotification) {
-                showToast("Dados salvos e sincronizados na nuvem!");
+                Promise.all([saveClientPromise, saveConfigPromise]).then(([clientOk, configOk]) => {
+                    if (clientOk && configOk) {
+                        showToast(`Lotérica #${currentCode} salva! Página: https://diasdesorteio.vercel.app/?codigo=${currentCode}`);
+                    } else {
+                        showToast(`Salvo localmente, mas houve falha ao sincronizar na nuvem. Clique em Sincronizar.`, "bg-amber-600 text-white");
+                    }
+                });
             }
         }
 
