@@ -658,7 +658,7 @@
                             <div class="min-w-0">
                                 <span class="text-[11px] font-bold text-caixa-blue uppercase tracking-wider block">Destino do QR Code:</span>
                                 <span id="qr-target-url-text" class="text-xs sm:text-sm font-black font-mono text-blue-900 truncate block">
-                                    https://diasdesorte.vercel.app/?codigo=000806
+                                    https://diasdesorteio.vercel.app/?codigo=000806
                                 </span>
                             </div>
                             <button type="button" onclick="copyCurrentQrTargetUrl()" class="px-2.5 py-1.5 bg-white hover:bg-blue-100 text-caixa-blue text-xs font-bold rounded-xl border border-blue-300 transition shadow-xs flex items-center gap-1 shrink-0 cursor-pointer" title="Copiar link do QR Code">
@@ -709,7 +709,7 @@
                         </div>
                         <div>
                             <h3 class="text-xl sm:text-2xl font-black text-caixa-blue">Lotéricas Cadastradas (Organizadas por Estado)</h3>
-                            <p class="text-xs sm:text-sm text-slate-500 font-semibold">Histórico de clientes salvos para gestão em âmbito nacional. O QR Code de cada lotérica aponta para <strong>https://diasdesorte.vercel.app/?codigo=XXXXXX</strong>.</p>
+                            <p class="text-xs sm:text-sm text-slate-500 font-semibold">Histórico de clientes salvos para gestão em âmbito nacional. O QR Code de cada lotérica aponta para <strong>https://diasdesorteio.vercel.app/?codigo=XXXXXX</strong>.</p>
                         </div>
                     </div>
                     
@@ -1087,6 +1087,13 @@
             }
             return null;
         };
+
+        // Caso a página tenha sido aberta via ?codigo= antes do carregamento do módulo Firebase, busca agora
+        if (window.PENDING_CLOUD_LOTTERY_FETCH && window.loadLotteryClient) {
+            const pendingCode = window.PENDING_CLOUD_LOTTERY_FETCH;
+            window.PENDING_CLOUD_LOTTERY_FETCH = null;
+            window.loadLotteryClient(pendingCode, false);
+        }
 
         // Ouvinte em tempo real: sincroniza logos em qualquer dispositivo ou aba anônima
         onSnapshot(doc(db, "settings", "game_logos"), (snap) => {
@@ -1581,8 +1588,12 @@
                         showToast(`Lotérica com código ${cleanCode} não encontrada.`, "bg-amber-600 text-white");
                     }
                 });
+            } else {
+                // Módulo Firebase ainda carregando: enfileira a busca na nuvem
+                window.PENDING_CLOUD_LOTTERY_FETCH = cleanCode;
             }
         }
+        window.loadLotteryClient = loadLotteryClient;
 
         // Renderizar o nome da lotérica e o badge da UF no cabeçalho
         function renderHeader() {
@@ -1818,7 +1829,7 @@
 
                 items.forEach(c => {
                     const isActive = c.code === currentCode;
-                    const targetUrl = `https://diasdesorte.vercel.app/?codigo=${c.code}`;
+                    const targetUrl = `https://diasdesorteio.vercel.app/?codigo=${c.code}`;
                     const logoThumb = c.logo 
                         ? `<img src="${c.logo}" alt="Logo" class="w-full h-full object-contain" />`
                         : DEFAULT_CAIXA_CLOVER_SVG;
@@ -1963,7 +1974,7 @@
         }
 
         function copySpecificLotteryLink(code) {
-            const url = `https://diasdesorte.vercel.app/?codigo=${code}`;
+            const url = `https://diasdesorteio.vercel.app/?codigo=${code}`;
             navigator.clipboard.writeText(url).then(() => {
                 showToast(`Link copiado: ${url}`);
             }).catch(() => {
@@ -1972,7 +1983,7 @@
         }
 
         function copyCurrentQrTargetUrl() {
-            const url = `https://diasdesorte.vercel.app/?codigo=${currentCode}`;
+            const url = `https://diasdesorteio.vercel.app/?codigo=${currentCode}`;
             navigator.clipboard.writeText(url).then(() => {
                 showToast(`Link do QR Code copiado: ${url}`);
             }).catch(() => {
@@ -2028,6 +2039,10 @@
         // Callback invocado quando configurações da lotérica chegam da nuvem
         window.onCloudConfigReceived = function(cfg) {
             if (!cfg || typeof cfg !== 'object') return;
+            // Se o usuário acessou via QR Code específico (?codigo=XXXXXX), não sobrescrever os dados da lotérica solicitada
+            if (window.ACTIVE_URL_LOTTERY_CODE) {
+                return;
+            }
             console.log("[App] Configurações recebidas da nuvem:", cfg);
             let changesMade = false;
             if (cfg.lotteryCode) {
@@ -2196,6 +2211,7 @@
                 if (urlCode) {
                     const clean = urlCode.replace(/\D/g, '').slice(-6).padStart(6, '0');
                     if (clean) {
+                        window.ACTIVE_URL_LOTTERY_CODE = clean;
                         loadLotteryClient(clean, false);
                     }
                 }
@@ -3120,6 +3136,9 @@
 
         // --- 9. ATUALIZAÇÃO DOS DADOS ADMINISTRATIVOS ---
         function applyAdminChanges(showToastNotification = true, persistToCloud = true) {
+            if (persistToCloud) {
+                window.ACTIVE_URL_LOTTERY_CODE = null;
+            }
             const codeInput = document.getElementById('input-lottery-code');
             const nameInput = document.getElementById('input-lottery-name');
             const ufSelect = document.getElementById('select-lottery-uf');
@@ -3194,7 +3213,7 @@
             renderHeaderContacts();
             renderFooterAddress();
 
-            // Gerar novo QR Code em SVG transparente (apontando para diasdesorte.vercel.app/?codigo=XXXXXX)
+            // Gerar novo QR Code em SVG transparente (apontando para diasdesorteio.vercel.app/?codigo=XXXXXX)
             generateQrSvg();
 
             // Atualizar links da tabela e todos os logos
@@ -3230,7 +3249,7 @@
         function generateQrSvg() {
             try {
                 // O QR Code para a plaquinha no balcão aponta para o link único da lotérica
-                const qrTargetUrl = `https://diasdesorte.vercel.app/?codigo=${currentCode}`;
+                const qrTargetUrl = `https://diasdesorteio.vercel.app/?codigo=${currentCode}`;
                 const targetTextEl = document.getElementById('qr-target-url-text');
                 if (targetTextEl) targetTextEl.innerText = qrTargetUrl;
 
