@@ -70,25 +70,25 @@ export function formatDayBadgeLabel(day: string): string {
 }
 
 /**
- * Extrai os 4 dígitos do código da lotérica a partir de um link ou texto digitado.
+ * Extrai os 6 dígitos do código da lotérica a partir de um link ou texto digitado.
  */
 export function extractLotteryCode(input: string): string {
-  if (!input) return "4832";
+  if (!input) return "004832";
   const trimmed = input.trim();
-  // Se contiver padrão de URL da Caixa ou código de 4 dígitos
-  const urlMatch = trimmed.match(/bolao-caixa\/(\d{4})/i) || trimmed.match(/\/(\d{4})(?:\/|$)/);
+  // Se contiver padrão de URL da Caixa ou código de até 6 dígitos
+  const urlMatch = trimmed.match(/bolao-caixa\/(\d{1,6})/i) || trimmed.match(/\/(\d{1,6})(?:\/|$)/);
   if (urlMatch && urlMatch[1]) {
-    return urlMatch[1];
+    return urlMatch[1].slice(-6).padStart(6, '0');
   }
-  const digitsMatch = trimmed.match(/(\d{4})/);
-  if (digitsMatch && digitsMatch[1]) {
-    return digitsMatch[1];
+  const digitsOnly = trimmed.replace(/\D/g, '');
+  if (digitsOnly.length > 0) {
+    return digitsOnly.slice(-6).padStart(6, '0');
   }
-  return "4832";
+  return "004832";
 }
 
 /**
- * Constrói a URL oficial do Bolão Caixa da lotérica com base no código de 4 dígitos.
+ * Constrói a URL oficial do Bolão Caixa da lotérica com base no código de 6 dígitos.
  */
 export function buildCaixaBolaoUrl(codeOrUrl: string): string {
   const code = extractLotteryCode(codeOrUrl);

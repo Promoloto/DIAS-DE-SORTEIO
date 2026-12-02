@@ -12,32 +12,41 @@ import {
   SCHEDULE_DATA
 } from './lottery';
 
-test('extractLotteryCode correctly identifies 4 digits from Caixa URLs and inputs', () => {
-  // Test full URL
+test('extractLotteryCode correctly identifies and normalizes 6 digits from Caixa URLs and inputs', () => {
+  // Test full 6-digit URL
+  assert.equal(
+    extractLotteryCode('https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/124832'),
+    '124832'
+  );
+  // Test URL with trailing slash and leading zeros
+  assert.equal(
+    extractLotteryCode('https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/009876/'),
+    '009876'
+  );
+  // Test legacy 4-digit URL padded to 6 digits
   assert.equal(
     extractLotteryCode('https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/4832'),
-    '4832'
+    '004832'
   );
-  // Test URL with trailing slash
-  assert.equal(
-    extractLotteryCode('https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/9876/'),
-    '9876'
-  );
-  // Test raw 4-digit code
-  assert.equal(extractLotteryCode('4832'), '4832');
-  assert.equal(extractLotteryCode('  1234  '), '1234');
+  // Test raw 6-digit and 4-digit codes
+  assert.equal(extractLotteryCode('654321'), '654321');
+  assert.equal(extractLotteryCode('  1234  '), '001234');
   // Fallback default
-  assert.equal(extractLotteryCode(''), '4832');
+  assert.equal(extractLotteryCode(''), '004832');
 });
 
-test('buildCaixaBolaoUrl produces the official Caixa URL', () => {
+test('buildCaixaBolaoUrl produces the official Caixa URL with 6-digit code', () => {
   assert.equal(
-    buildCaixaBolaoUrl('4832'),
-    'https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/4832'
+    buildCaixaBolaoUrl('124832'),
+    'https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/124832'
   );
   assert.equal(
-    buildCaixaBolaoUrl('https://site.com/bolao-caixa/5521'),
-    'https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/5521'
+    buildCaixaBolaoUrl('https://site.com/bolao-caixa/005521'),
+    'https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/005521'
+  );
+  assert.equal(
+    buildCaixaBolaoUrl('4832'),
+    'https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/004832'
   );
 });
 

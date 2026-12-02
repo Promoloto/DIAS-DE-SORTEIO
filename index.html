@@ -389,16 +389,16 @@
 
                     <form id="admin-form" onsubmit="event.preventDefault(); applyAdminChanges();" class="space-y-6">
                         
-                        <!-- Campo 1: URL Fixa com Entrada Exclusiva de 4 Dígitos -->
+                        <!-- Campo 1: URL Fixa com Entrada Exclusiva de 6 Dígitos -->
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
                                 <label for="input-lottery-code" class="block text-lg font-black text-slate-800">
-                                    Código da Caixa (4 dígitos): <span class="text-rose-500">*</span>
+                                    Código da Caixa (6 dígitos): <span class="text-rose-500">*</span>
                                 </label>
                                 <span class="text-xs font-bold text-caixa-blue">Identificador Único</span>
                             </div>
                             
-                            <!-- Card Integrado com Endereço Fixo e Entrada dos 4 Dígitos -->
+                            <!-- Card Integrado com Endereço Fixo e Entrada dos 6 Dígitos -->
                             <div class="rounded-2xl border-2 border-slate-300 focus-within:border-caixa-blue focus-within:ring-4 focus-within:ring-blue-100 bg-white overflow-hidden transition shadow-xs">
                                 <!-- BARRA SUPERIOR: ENDEREÇO DE URL FIXO -->
                                 <div class="bg-slate-100 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between text-xs text-slate-600 gap-2">
@@ -409,25 +409,25 @@
                                     <span class="text-[11px] font-black uppercase tracking-wider text-slate-500 bg-slate-200/80 px-2 py-0.5 rounded shrink-0">Fixo Caixa</span>
                                 </div>
                                 
-                                <!-- BARRA INFERIOR: ENTRADA APENAS DOS 4 DÍGITOS -->
+                                <!-- BARRA INFERIOR: ENTRADA APENAS DOS 6 DÍGITOS -->
                                 <div class="p-3 sm:p-4 flex items-center gap-3 bg-white">
                                     <div class="flex items-center gap-2 text-slate-400 text-lg shrink-0">
                                         <i class="fa-solid fa-hashtag text-caixa-orange"></i>
                                         <span class="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-wider">Código:</span>
                                     </div>
-                                    <input type="text" id="input-lottery-code" value="0806" maxlength="4" inputmode="numeric" required
-                                        class="flex-1 p-2 text-2xl sm:text-3xl font-black text-slate-900 tracking-widest focus:outline-none bg-transparent placeholder-slate-300"
-                                        placeholder="0806">
+                                    <input type="text" id="input-lottery-code" value="000806" maxlength="6" inputmode="numeric" required
+                                        class="flex-1 min-w-0 p-2 text-2xl sm:text-3xl font-black text-slate-900 tracking-widest focus:outline-none bg-transparent placeholder-slate-300"
+                                        placeholder="000806">
                                     <span class="hidden sm:inline-block text-xs font-bold text-slate-400 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg shrink-0">
-                                        4 Números
+                                        6 Números
                                     </span>
                                 </div>
                             </div>
 
                             <div class="flex items-center justify-between text-xs sm:text-sm text-slate-500 mt-2 px-1">
-                                <span>Digite os <strong>4 números</strong> da sua lotérica Caixa.</span>
+                                <span>Digite os <strong>6 números</strong> da sua lotérica Caixa.</span>
                                 <span class="font-extrabold text-caixa-orange bg-orange-50 px-2.5 py-0.5 rounded-lg border border-orange-200">
-                                    Código: <strong id="detected-code-badge">0806</strong>
+                                    Código: <strong id="detected-code-badge">000806</strong>
                                 </span>
                             </div>
                         </div>
@@ -445,7 +445,7 @@
                             <div class="relative">
                                 <input type="text" id="input-lottery-name" value="Lotérica Pé Quente" required
                                     class="w-full p-4 pl-12 pr-28 rounded-2xl border-2 border-slate-300 focus:border-caixa-blue focus:ring-4 focus:ring-blue-100 text-base sm:text-lg font-bold text-slate-800 transition"
-                                    placeholder="Ex: 0806 ou digite o nome da lotérica">
+                                    placeholder="Ex: 000806 ou digite o nome da lotérica">
                                 <div class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none">
                                     <i class="fa-solid fa-store" aria-hidden="true"></i>
                                 </div>
@@ -658,7 +658,7 @@
                             <div class="min-w-0">
                                 <span class="text-[11px] font-bold text-caixa-blue uppercase tracking-wider block">Destino do QR Code:</span>
                                 <span id="qr-target-url-text" class="text-xs sm:text-sm font-black font-mono text-blue-900 truncate block">
-                                    https://diasdesorte.vercel.app/?codigo=0806
+                                    https://diasdesorte.vercel.app/?codigo=000806
                                 </span>
                             </div>
                             <button type="button" onclick="copyCurrentQrTargetUrl()" class="px-2.5 py-1.5 bg-white hover:bg-blue-100 text-caixa-blue text-xs font-bold rounded-xl border border-blue-300 transition shadow-xs flex items-center gap-1 shrink-0 cursor-pointer" title="Copiar link do QR Code">
@@ -709,7 +709,7 @@
                         </div>
                         <div>
                             <h3 class="text-xl sm:text-2xl font-black text-caixa-blue">Lotéricas Cadastradas (Organizadas por Estado)</h3>
-                            <p class="text-xs sm:text-sm text-slate-500 font-semibold">Histórico de clientes salvos para gestão em âmbito nacional. O QR Code de cada lotérica aponta para <strong>https://diasdesorte.vercel.app/?codigo=XXXX</strong>.</p>
+                            <p class="text-xs sm:text-sm text-slate-500 font-semibold">Histórico de clientes salvos para gestão em âmbito nacional. O QR Code de cada lotérica aponta para <strong>https://diasdesorte.vercel.app/?codigo=XXXXXX</strong>.</p>
                         </div>
                     </div>
                     
@@ -729,7 +729,7 @@
                 <div class="mb-6 p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center gap-3">
                     <div class="relative flex-1 w-full">
                         <input type="text" id="input-search-clients" oninput="handleClientsSearch(this.value)"
-                            placeholder="Buscar por nome da lotérica ou código de 4 dígitos..."
+                            placeholder="Buscar por nome da lotérica ou código de 6 dígitos..."
                             class="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-300 focus:border-caixa-blue focus:ring-2 focus:ring-blue-100 text-sm font-bold text-slate-800 transition shadow-xs">
                         <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">
                             <i class="fa-solid fa-magnifying-glass"></i>
@@ -997,7 +997,7 @@
                 };
 
                 if (config.lotteryCode !== undefined) {
-                    payload.lotteryCode = String(config.lotteryCode || (typeof currentCode !== 'undefined' ? currentCode : "0806"));
+                    payload.lotteryCode = String(config.lotteryCode || (typeof currentCode !== 'undefined' ? currentCode : "000806")).replace(/\D/g, '').slice(-6).padStart(6, '0');
                 }
                 if (config.lotteryName !== undefined) {
                     payload.lotteryName = String(config.lotteryName || (typeof currentName !== 'undefined' ? currentName : "Lotérica Pé Quente"));
@@ -1037,11 +1037,11 @@
             }
         };
 
-        // Salvar cadastro individual de cada lotérica na coleção 'lotteries' (por código de 4 dígitos)
+        // Salvar cadastro individual de cada lotérica na coleção 'lotteries' (por código de 6 dígitos)
         window.saveLotteryClientToCloud = async function(client) {
             if (!client || !client.code) return false;
             try {
-                const code = String(client.code).padStart(4, '0');
+                const code = String(client.code).replace(/\D/g, '').slice(-6).padStart(6, '0');
                 const payload = {
                     code: code,
                     name: String(client.name || ""),
@@ -1067,10 +1067,20 @@
         window.fetchLotteryClientFromCloud = async function(code) {
             if (!code) return null;
             try {
-                const cleanCode = String(code).padStart(4, '0');
+                const cleanCode = String(code).replace(/\D/g, '').slice(-6).padStart(6, '0');
                 const snap = await getDocFromServer(doc(db, "lotteries", cleanCode));
                 if (snap.exists()) {
-                    return snap.data();
+                    const data = snap.data();
+                    return { ...data, code: cleanCode };
+                }
+                // Fallback de compatibilidade caso haja registro legado de 4 dígitos
+                const legacyCode = cleanCode.slice(-4);
+                if (legacyCode !== cleanCode) {
+                    const legacySnap = await getDocFromServer(doc(db, "lotteries", legacyCode));
+                    if (legacySnap.exists()) {
+                        const legacyData = legacySnap.data();
+                        return { ...legacyData, code: cleanCode };
+                    }
                 }
             } catch (err) {
                 console.warn("[Firebase] Aviso ao buscar lotérica na nuvem:", err);
@@ -1360,7 +1370,7 @@
             "SP": "São Paulo", "SE": "Sergipe", "TO": "Tocantins"
         };
 
-        let currentCode = localStorage.getItem('caixa_bolao_code') || "0806";
+        let currentCode = (localStorage.getItem('caixa_bolao_code') || "000806").replace(/\D/g, '').slice(-6).padStart(6, '0');
         let currentLink = `https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/${currentCode}`;
         let currentName = localStorage.getItem('caixa_bolao_name') || "Lotérica Pé Quente";
         let currentUF = localStorage.getItem('caixa_lottery_uf') || "SP";
@@ -1387,12 +1397,21 @@
         // Base única e confiável de lotéricas salvas (localStorage) por código da Caixa (sem sobrescrita)
         function loadLotteriesRegistry() {
             let registry = {};
+            let migrated = false;
             try {
                 const raw = localStorage.getItem('promoloto_lotteries_registry');
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && typeof parsed === 'object') {
-                        registry = parsed;
+                        Object.entries(parsed).forEach(([k, val]) => {
+                            if (!val || typeof val !== 'object') return;
+                            const normCode = String(val.code || k).replace(/\D/g, '').slice(-6).padStart(6, '0');
+                            if (k !== normCode || val.code !== normCode) migrated = true;
+                            const existing = registry[normCode];
+                            if (!existing || (k === normCode) || ((val.updatedAt || '') > (existing.updatedAt || ''))) {
+                                registry[normCode] = { ...val, code: normCode };
+                            }
+                        });
                     }
                 }
             } catch (e) {
@@ -1400,7 +1419,7 @@
             }
 
             // Se ainda não existir a lotérica atual registrada, semeia o registro para garantir preservação
-            const initialCode = currentCode.padStart(4, '0');
+            const initialCode = String(currentCode).replace(/\D/g, '').slice(-6).padStart(6, '0');
             if (!registry[initialCode]) {
                 registry[initialCode] = {
                     code: initialCode,
@@ -1414,6 +1433,9 @@
                     scheduleData: SCHEDULE_DATA,
                     updatedAt: new Date().toISOString()
                 };
+                migrated = true;
+            }
+            if (migrated) {
                 try {
                     localStorage.setItem('promoloto_lotteries_registry', JSON.stringify(registry));
                 } catch (e) {}
@@ -1427,7 +1449,7 @@
         // Salvar ou atualizar uma lotérica individual no registro (localStorage e Nuvem)
         function saveLotteryClient(clientData, persistToCloud = true) {
             if (!clientData || !clientData.code) return;
-            const code = String(clientData.code).padStart(4, '0');
+            const code = String(clientData.code).replace(/\D/g, '').slice(-6).padStart(6, '0');
             const record = {
                 code: code,
                 name: String(clientData.name || "Lotérica"),
@@ -1460,11 +1482,11 @@
         // Carregar e alternar os dados para uma lotérica específica da base salva
         function loadLotteryClient(code, showToastNotice = false) {
             if (!code) return;
-            const cleanCode = String(code).replace(/\D/g, '').slice(-4).padStart(4, '0');
-            let client = LOTTERIES_REGISTRY[cleanCode];
+            const cleanCode = String(code).replace(/\D/g, '').slice(-6).padStart(6, '0');
+            let client = LOTTERIES_REGISTRY[cleanCode] || LOTTERIES_REGISTRY[cleanCode.slice(-4)];
 
             const applyClient = (c) => {
-                currentCode = c.code;
+                currentCode = String(c.code || cleanCode).replace(/\D/g, '').slice(-6).padStart(6, '0');
                 currentName = c.name || "Lotérica";
                 currentUF = c.uf || "SP";
                 currentAddress = c.address || "";
@@ -1926,7 +1948,7 @@
             updateAllLogos();
 
             const badge = document.getElementById('detected-code-badge');
-            if (badge) badge.innerText = "----";
+            if (badge) badge.innerText = "------";
 
             const adminForm = document.getElementById('admin-form');
             if (adminForm) {
@@ -2008,21 +2030,24 @@
             if (!cfg || typeof cfg !== 'object') return;
             console.log("[App] Configurações recebidas da nuvem:", cfg);
             let changesMade = false;
-            if (cfg.lotteryCode && cfg.lotteryCode !== currentCode) {
-                currentCode = String(cfg.lotteryCode);
-                window.currentCode = currentCode;
-                currentLink = `https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/${currentCode}`;
-                try {
-                    localStorage.setItem('caixa_bolao_code', currentCode);
-                    localStorage.setItem('caixa_bolao_link', currentLink);
-                } catch (e) {}
-                const codeInput = document.getElementById('input-lottery-code');
-                if (codeInput && document.activeElement !== codeInput) codeInput.value = currentCode;
-                const previewCodeEl = document.getElementById('preview-lottery-code');
-                if (previewCodeEl) previewCodeEl.innerText = currentCode;
-                const detectedBadgeEl = document.getElementById('detected-code-badge');
-                if (detectedBadgeEl) detectedBadgeEl.innerText = currentCode;
-                changesMade = true;
+            if (cfg.lotteryCode) {
+                const normalizedCloudCode = String(cfg.lotteryCode).replace(/\D/g, '').slice(-6).padStart(6, '0');
+                if (normalizedCloudCode !== currentCode) {
+                    currentCode = normalizedCloudCode;
+                    window.currentCode = currentCode;
+                    currentLink = `https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/${currentCode}`;
+                    try {
+                        localStorage.setItem('caixa_bolao_code', currentCode);
+                        localStorage.setItem('caixa_bolao_link', currentLink);
+                    } catch (e) {}
+                    const codeInput = document.getElementById('input-lottery-code');
+                    if (codeInput && document.activeElement !== codeInput) codeInput.value = currentCode;
+                    const previewCodeEl = document.getElementById('preview-lottery-code');
+                    if (previewCodeEl) previewCodeEl.innerText = currentCode;
+                    const detectedBadgeEl = document.getElementById('detected-code-badge');
+                    if (detectedBadgeEl) detectedBadgeEl.innerText = currentCode;
+                    changesMade = true;
+                }
             }
             if (cfg.lotteryName && cfg.lotteryName !== currentName) {
                 currentName = String(cfg.lotteryName);
@@ -2164,12 +2189,12 @@
 
         // --- 3. INICIALIZAÇÃO ---
         window.addEventListener('DOMContentLoaded', () => {
-            // Verificar parâmetro de lotérica na URL (?codigo=XXXX ou ?code=XXXX)
+            // Verificar parâmetro de lotérica na URL (?codigo=XXXXXX ou ?code=XXXXXX)
             try {
                 const urlParams = new URLSearchParams(window.location.search);
                 const urlCode = urlParams.get('codigo') || urlParams.get('code');
                 if (urlCode) {
-                    const clean = urlCode.replace(/\D/g, '').slice(-4).padStart(4, '0');
+                    const clean = urlCode.replace(/\D/g, '').slice(-6).padStart(6, '0');
                     if (clean) {
                         loadLotteryClient(clean, false);
                     }
@@ -2203,34 +2228,34 @@
             renderClientsList();
             applyAdminChanges(false, false); // Não salvar na nuvem ao carregar a página inicial
 
-            // Escutar digitação ao vivo no código de 4 dígitos da lotérica
+            // Escutar digitação ao vivo no código de 6 dígitos da lotérica
             if (codeInputEl) {
                 codeInputEl.addEventListener('input', (e) => {
                     let val = e.target.value;
                     let detected = extractCode(val);
 
-                    // Se não for colar de link completo, mantém apenas números até 4 dígitos
+                    // Se não for colar de link completo, mantém apenas números até 6 dígitos
                     if (!val.includes('/')) {
-                        const rawDigits = val.replace(/\D/g, '').slice(0, 4);
+                        const rawDigits = val.replace(/\D/g, '').slice(0, 6);
                         e.target.value = rawDigits;
-                        detected = rawDigits ? rawDigits.padStart(4, '0') : "";
+                        detected = rawDigits ? rawDigits.padStart(6, '0') : "";
                     } else {
                         e.target.value = detected;
                     }
 
                     const badge = document.getElementById('detected-code-badge');
-                    if (badge) badge.innerText = e.target.value || "----";
+                    if (badge) badge.innerText = e.target.value || "------";
 
                     if (e.target.value.length >= 3) {
                         clearTimeout(lookupDebounceTimer);
                         lookupDebounceTimer = setTimeout(() => {
-                            lookupAndFillLotteryName(e.target.value.padStart(4, '0'), false);
+                            lookupAndFillLotteryName(e.target.value.padStart(6, '0'), false);
                         }, 450);
                     }
                 });
             }
 
-            // Escutar digitação no campo de nome: se o usuário digitar o código numérico (ex: 0806),
+            // Escutar digitação no campo de nome: se o usuário digitar o código numérico (ex: 000806),
             // detectamos e preenchemos o nome oficial automaticamente sem salvar!
             if (nameInputEl) {
                 nameInputEl.addEventListener('input', (e) => {
@@ -2239,7 +2264,7 @@
                     if (digitsMatch) {
                         clearTimeout(lookupDebounceTimer);
                         lookupDebounceTimer = setTimeout(() => {
-                            const code = digitsMatch[1].slice(-4).padStart(4, '0');
+                            const code = digitsMatch[1].slice(-6).padStart(6, '0');
                             if (codeInputEl) codeInputEl.value = code;
                             const badge = document.getElementById('detected-code-badge');
                             if (badge) badge.innerText = code;
@@ -2952,13 +2977,13 @@
         let lookupDebounceTimer = null;
 
         function extractCode(input) {
-            if (!input) return "0806";
+            if (!input) return "000806";
             const trimmed = input.trim();
             const urlMatch = trimmed.match(/bolao-caixa\/(\d{1,6})/i) || trimmed.match(/\/(\d{3,6})(?:\/|$)/);
-            if (urlMatch && urlMatch[1]) return urlMatch[1].slice(-4).padStart(4, '0');
+            if (urlMatch && urlMatch[1]) return urlMatch[1].slice(-6).padStart(6, '0');
             const digitsOnly = trimmed.replace(/\D/g, '');
-            if (digitsOnly.length > 0) return digitsOnly.slice(-4).padStart(4, '0');
-            return "0806";
+            if (digitsOnly.length > 0) return digitsOnly.slice(-6).padStart(6, '0');
+            return "000806";
         }
 
         function formatLotteryName(rawName) {
@@ -2996,8 +3021,10 @@
 
             // Dicionário de contingência rápida
             const offlineLotteries = {
+                "000806": "Loterica General da Sorte Ltda",
                 "0806": "Loterica General da Sorte Ltda",
                 "806": "Loterica General da Sorte Ltda",
+                "004832": "Lotérica Pé Quente",
                 "4832": "Lotérica Pé Quente"
             };
 
@@ -3082,7 +3109,7 @@
             let code = "";
             const nameDigits = nameInput ? nameInput.value.match(/(\d{3,6})/) : null;
             if (nameDigits) {
-                code = nameDigits[1].slice(-4).padStart(4, '0');
+                code = nameDigits[1].slice(-6).padStart(6, '0');
             } else if (codeInput) {
                 code = extractCode(codeInput.value);
             }
@@ -3111,10 +3138,10 @@
             currentAddress = addrInput ? addrInput.value.trim() : "";
             currentQRColor = "#000000"; // CMYK 100, 100, 100, 100% (Preto Puro)
 
-            // URL fixa oficial da Caixa com os 4 dígitos finais para os botões de jogos
+            // URL fixa oficial da Caixa com os 6 dígitos finais para os botões de jogos
             currentLink = `https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/${currentCode}`;
 
-            // Sincronizar campo com os 4 dígitos
+            // Sincronizar campo com os 6 dígitos
             if (codeInput) {
                 codeInput.value = currentCode;
             }
@@ -3167,7 +3194,7 @@
             renderHeaderContacts();
             renderFooterAddress();
 
-            // Gerar novo QR Code em SVG transparente (apontando para diasdesorte.vercel.app/?codigo=XXXX)
+            // Gerar novo QR Code em SVG transparente (apontando para diasdesorte.vercel.app/?codigo=XXXXXX)
             generateQrSvg();
 
             // Atualizar links da tabela e todos os logos

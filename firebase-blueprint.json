@@ -19,12 +19,12 @@
     },
     "AppConfig": {
       "title": "AppConfig",
-      "description": "Configurações gerais da lotérica (código de 4 dígitos, nome e links)",
+      "description": "Configurações gerais da lotérica (código de 6 dígitos, nome e links)",
       "type": "object",
       "properties": {
         "lotteryCode": {
           "type": "string",
-          "description": "Código de 4 dígitos da lotérica"
+          "description": "Código de 6 dígitos da lotérica"
         },
         "lotteryName": {
           "type": "string",
@@ -43,12 +43,12 @@
     },
     "LotteryClient": {
       "title": "LotteryClient",
-      "description": "Cadastro individual de cada cliente (Lotérica) identificado pelo código de 4 dígitos da Caixa",
+      "description": "Cadastro individual de cada cliente (Lotérica) identificado pelo código de 6 dígitos da Caixa",
       "type": "object",
       "properties": {
         "code": {
           "type": "string",
-          "description": "Código de 4 dígitos da lotérica"
+          "description": "Código de 6 dígitos da lotérica"
         },
         "name": {
           "type": "string",
