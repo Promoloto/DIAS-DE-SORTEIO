@@ -922,8 +922,87 @@
         <span class="font-bold text-sm sm:text-base" id="toast-message">Operação realizada com sucesso!</span>
     </div>
 
-    <!-- 4. RODAPÉ: O LINK "By PROMOLOTO" (3 CLIQUES PARA DESBLOQUEAR O PAINEL ADMINISTRATIVO) -->
-    <footer class="py-3 mt-2 text-center">
+    <!-- MODAL DE LOGIN DO PAINEL ADMINISTRATIVO -->
+    <div id="admin-login-modal" onclick="if (event.target === this) closeAdminLoginModal()"
+        class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm items-center justify-center p-4"
+        role="dialog" aria-modal="true" aria-labelledby="admin-login-title">
+        <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-caixa-blue px-6 py-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-caixa-orange">
+                        <i class="fa-solid fa-lock text-base" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h2 id="admin-login-title" class="text-base font-black tracking-wide uppercase leading-tight">Acesso Restrito</h2>
+                        <p class="text-[11px] font-semibold text-blue-200">Painel Administrativo PROMOLOTO</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAdminLoginModal()"
+                    class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer"
+                    aria-label="Fechar modal de login">
+                    <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
+                </button>
+            </div>
+            <form id="admin-login-form" onsubmit="submitAdminLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label for="admin-login-user" class="block text-xs font-extrabold text-slate-600 uppercase tracking-wider mb-1.5">
+                        Usuário
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                            <i class="fa-solid fa-user text-sm" aria-hidden="true"></i>
+                        </span>
+                        <input type="text" id="admin-login-user" value="PROMOLOTO" required autocomplete="username"
+                            oninput="hideAdminLoginError()"
+                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-caixa-blue focus:outline-none font-bold text-slate-800 uppercase text-sm transition"
+                            placeholder="PROMOLOTO">
+                    </div>
+                </div>
+                <div>
+                    <label for="admin-login-password" class="block text-xs font-extrabold text-slate-600 uppercase tracking-wider mb-1.5">
+                        Senha
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                            <i class="fa-solid fa-key text-sm" aria-hidden="true"></i>
+                        </span>
+                        <input type="password" id="admin-login-password" required autocomplete="current-password"
+                            oninput="hideAdminLoginError()"
+                            class="w-full pl-10 pr-11 py-2.5 rounded-xl border-2 border-slate-200 focus:border-caixa-blue focus:outline-none font-bold text-slate-800 text-sm transition"
+                            placeholder="Digite a senha">
+                        <button type="button" id="btn-toggle-login-pass" onclick="toggleLoginPasswordVisibility()"
+                            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer"
+                            aria-label="Mostrar ou ocultar senha">
+                            <i id="icon-toggle-login-pass" class="fa-solid fa-eye text-sm" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="admin-login-error" class="hidden rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-bold text-red-700 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation text-red-500" aria-hidden="true"></i>
+                    <span>Usuário ou senha incorretos.</span>
+                </div>
+                <div class="flex items-center gap-2.5 pt-1">
+                    <button type="button" onclick="closeAdminLoginModal()"
+                        class="flex-1 py-2.5 px-4 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-sm transition cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="btn-submit-admin-login"
+                        class="flex-1 py-2.5 px-4 rounded-xl bg-caixa-blue hover:bg-blue-900 text-white font-black text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+                        <span>Entrar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. RODAPÉ: LINK DO SITE E "By PROMOLOTO" (1 CLIQUE PARA LOGIN NO PAINEL ADMINISTRATIVO) -->
+    <footer class="py-3 mt-2 text-center flex flex-col items-center gap-1">
+        <a href="https://www.promoloto.com.br" id="footer-promoloto-link" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold tracking-wide text-caixa-blue hover:text-caixa-orange underline underline-offset-2 transition px-3 py-1 rounded-lg">
+            <i class="fa-solid fa-globe text-[11px]" aria-hidden="true"></i>
+            <span>www.promoloto.com.br</span>
+        </a>
         <button type="button" id="btn-promoloto" onclick="handlePromolotoClick(event)"
             class="text-xs font-black tracking-widest text-slate-400 hover:text-slate-700 transition uppercase cursor-pointer py-1.5 px-4 rounded-xl focus:outline-none"
             title="By PROMOLOTO">
@@ -2300,9 +2379,9 @@
             </g>
         </svg>`;
 
-        // Controle dos 3 cliques em "By PROMOLOTO"
-        let promoLotoClickCount = 0;
-        let promoLotoTimer = null;
+        // Credenciais padrão de acesso ao Painel Administrativo
+        const ADMIN_DEFAULT_USER = 'PROMOLOTO';
+        const ADMIN_DEFAULT_PASS = '2833';
 
         // --- 3. INICIALIZAÇÃO ---
         window.addEventListener('DOMContentLoaded', () => {
@@ -2575,7 +2654,7 @@
             }
         }
 
-        // --- 4. FUNÇÕES DE NAVEGAÇÃO E ACESSO RESTRITO POR 3 CLIQUES ---
+        // --- 4. FUNÇÕES DE NAVEGAÇÃO E ACESSO RESTRITO POR LOGIN ---
         function handlePromolotoClick(e) {
             if (e) e.preventDefault();
 
@@ -2586,21 +2665,91 @@
                 return;
             }
 
-            promoLotoClickCount++;
+            openAdminLoginModal();
+        }
 
-            clearTimeout(promoLotoTimer);
-            promoLotoTimer = setTimeout(() => {
-                promoLotoClickCount = 0;
-            }, 2500);
+        function openAdminLoginModal() {
+            const modal = document.getElementById('admin-login-modal');
+            const userInput = document.getElementById('admin-login-user');
+            const passInput = document.getElementById('admin-login-password');
+            const iconToggle = document.getElementById('icon-toggle-login-pass');
 
-            if (promoLotoClickCount >= 3) {
-                promoLotoClickCount = 0;
-                clearTimeout(promoLotoTimer);
-                openAdminPanel();
-            } else if (promoLotoClickCount === 2) {
-                showToast("Clique mais 1 vez para abrir o Painel Administrativo");
+            if (userInput) userInput.value = ADMIN_DEFAULT_USER;
+            if (passInput) {
+                passInput.value = '';
+                passInput.type = 'password';
+            }
+            if (iconToggle) {
+                iconToggle.classList.remove('fa-eye-slash');
+                iconToggle.classList.add('fa-eye');
+            }
+            hideAdminLoginError();
+
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    if (passInput) passInput.focus();
+                }, 50);
             }
         }
+
+        function closeAdminLoginModal() {
+            const modal = document.getElementById('admin-login-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            hideAdminLoginError();
+        }
+
+        function hideAdminLoginError() {
+            const errBox = document.getElementById('admin-login-error');
+            if (errBox) errBox.classList.add('hidden');
+        }
+
+        function toggleLoginPasswordVisibility() {
+            const passInput = document.getElementById('admin-login-password');
+            const iconToggle = document.getElementById('icon-toggle-login-pass');
+            if (!passInput) return;
+
+            const isPassword = passInput.type === 'password';
+            passInput.type = isPassword ? 'text' : 'password';
+            if (iconToggle) {
+                iconToggle.classList.toggle('fa-eye', !isPassword);
+                iconToggle.classList.toggle('fa-eye-slash', isPassword);
+            }
+        }
+
+        function submitAdminLogin(e) {
+            if (e) e.preventDefault();
+            const userInput = document.getElementById('admin-login-user');
+            const passInput = document.getElementById('admin-login-password');
+            const errBox = document.getElementById('admin-login-error');
+
+            const user = (userInput ? userInput.value : '').trim().toUpperCase();
+            const pass = (passInput ? passInput.value : '').trim();
+
+            if (user === ADMIN_DEFAULT_USER && pass === ADMIN_DEFAULT_PASS) {
+                closeAdminLoginModal();
+                openAdminPanel();
+            } else {
+                if (errBox) errBox.classList.remove('hidden');
+                if (passInput) {
+                    passInput.focus();
+                    passInput.select();
+                }
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('admin-login-modal');
+                if (modal && !modal.classList.contains('hidden')) {
+                    closeAdminLoginModal();
+                }
+            }
+        });
 
         function openAdminPanel() {
             document.getElementById('panel-consultation').classList.remove('active');
